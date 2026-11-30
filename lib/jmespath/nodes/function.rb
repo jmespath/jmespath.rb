@@ -149,11 +149,11 @@ module JMESPath
       def call(args)
         if args.count == 2
           haystack = args[0]
-          needle = Util.as_json(args[1])
+          needle = args[1]
           if haystack.respond_to?(:to_str)
-            haystack.to_str.include?(needle)
+            haystack.to_str.include?(needle.respond_to?(:to_str) ? needle.to_str : needle)
           elsif haystack.respond_to?(:to_ary)
-            haystack.to_ary.any? { |e| Util.as_json(e) == needle }
+            haystack.to_ary.any? { |e| Util.json_equal?(e, needle) }
           else
             return maybe_raise Errors::InvalidTypeError, 'contains expects 2nd arg to be a list'
           end
@@ -616,7 +616,11 @@ module JMESPath
           return maybe_raise Errors::InvalidArityError, msg
         end
         args.inject({}) do |h, v|
-          h.merge(v)
+          if v.respond_to?(:to_hash)
+            h.merge(v)
+          else
+            return maybe_raise Errors::InvalidTypeError, 'function merge() expects object arguments'
+          end
         end
       end
     end

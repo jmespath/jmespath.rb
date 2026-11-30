@@ -18,23 +18,33 @@ module JMESPath
           elsif @key_sym && !(v = value[@key_sym]).nil?
             v
           end
-        elsif value.is_a?(Struct) && value.respond_to?(@key)
-          value[@key]
+        elsif value.is_a?(Struct) && @key_sym
+          struct_member(value, @key_sym)
         end
       end
 
-      def chains_with?(other)
-        other.is_a?(Field)
+      # @param [Array<Field>] fields One or more consecutive fields.
+      # @return [Field] A single field that looks up the keys of all of them.
+      def self.merge(fields)
+        if fields.size == 1
+          fields.first
+        else
+          ChainedField.new(fields.flat_map(&:keys))
+        end
       end
-
-      def chain(other)
-        ChainedField.new([@key, *other.keys])
-      end
-
-      protected
 
       def keys
         [@key]
+      end
+
+      private
+
+      # Returns nil when the name is a method of the struct that is not one
+      # of its members, such as `to_s`.
+      def struct_member(struct, name)
+        struct[name] if struct.respond_to?(name)
+      rescue NameError
+        nil
       end
     end
 
@@ -57,17 +67,11 @@ module JMESPath
             elsif (sym = @key_syms[key]) && !(v = value[sym]).nil?
               v
             end
-          elsif value.is_a?(Struct) && value.respond_to?(key)
-            value[key]
+          elsif value.is_a?(Struct) && (sym = @key_syms[key])
+            struct_member(value, sym)
           end
         end
       end
-
-      def chain(other)
-        ChainedField.new([*@keys, *other.keys])
-      end
-
-      private
 
       attr_reader :keys
     end

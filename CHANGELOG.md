@@ -1,6 +1,18 @@
 Unreleased Changes
 ------------------
 
+* Issue - Fix exponential time when comparing values with `==`, `!=` and `contains`.
+
+* Issue - Fix quadratic time when optimizing long expressions.
+
+* Issue - Limit expressions to 256 levels of nesting or chained projections. Deeper expressions raise `JMESPath::Errors::SyntaxError`; very deep ones previously raised `SystemStackError`.
+
+* Issue - Raise `JMESPath::Errors::InvalidTypeError` instead of `TypeError` when `merge` is given a non-object.
+
+* Issue - Return `nil` instead of raising `NameError` or `TypeError` when a field or index is not a member of a `Struct`.
+
+* Issue - Freeze literal values. Results that contain a literal are now frozen.
+
 1.6.2 (2022-11-25)
 ------------------
 
