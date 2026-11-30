@@ -10,7 +10,7 @@ module JMESPath
 
       def visit(value)
         if value.respond_to?(:to_ary) && @key.is_a?(Integer)
-          value.to_ary[@key]
+          element_at(value.to_ary, @key)
         elsif value.respond_to?(:to_hash)
           value = value.to_hash
           if !(v = value[@key]).nil?
@@ -39,6 +39,13 @@ module JMESPath
 
       private
 
+      # Returns nil when the index is too large for Ruby to use as an index.
+      def element_at(array, index)
+        array[index]
+      rescue RangeError
+        nil
+      end
+
       # Returns nil when the name is a method of the struct that is not one
       # of its members, such as `to_s`.
       def struct_member(struct, name)
@@ -59,7 +66,7 @@ module JMESPath
       def visit(obj)
         @keys.reduce(obj) do |value, key|
           if value.respond_to?(:to_ary) && key.is_a?(Integer)
-            value.to_ary[key]
+            element_at(value.to_ary, key)
           elsif value.respond_to?(:to_hash)
             value = value.to_hash
             if !(v = value[key]).nil?

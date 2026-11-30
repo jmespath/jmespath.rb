@@ -135,7 +135,9 @@ module JMESPath
         else
           return maybe_raise Errors::InvalidArityError, 'function ceil() expects one argument'
         end
-        if Numeric === value
+        if value.is_a?(Float) && !value.finite?
+          return maybe_raise Errors::InvalidValueError, 'function ceil() expects a finite number'
+        elsif Numeric === value
           value.ceil
         else
           return maybe_raise Errors::InvalidTypeError, 'function ceil() expects a numeric value'
@@ -151,7 +153,8 @@ module JMESPath
           haystack = args[0]
           needle = args[1]
           if haystack.respond_to?(:to_str)
-            haystack.to_str.include?(needle.respond_to?(:to_str) ? needle.to_str : needle)
+            # a string never contains a value that is not a string
+            needle.respond_to?(:to_str) && haystack.to_str.include?(needle.to_str)
           elsif haystack.respond_to?(:to_ary)
             haystack.to_ary.any? { |e| Util.json_equal?(e, needle) }
           else
@@ -172,7 +175,9 @@ module JMESPath
         else
           return maybe_raise Errors::InvalidArityError, 'function floor() expects one argument'
         end
-        if Numeric === value
+        if value.is_a?(Float) && !value.finite?
+          return maybe_raise Errors::InvalidValueError, 'function floor() expects a finite number'
+        elsif Numeric === value
           value.floor
         else
           return maybe_raise Errors::InvalidTypeError, 'function floor() expects a numeric value'
@@ -378,6 +383,9 @@ module JMESPath
         else
           return maybe_raise Errors::InvalidArityError, 'function to_string() expects one argument'
         end
+      rescue JSON::JSONError
+        # for example infinity, or a value nested too deeply for JSON
+        maybe_raise Errors::InvalidValueError, 'function to_string() cannot convert the value to JSON'
       end
     end
 

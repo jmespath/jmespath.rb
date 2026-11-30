@@ -13,6 +13,14 @@ Unreleased Changes
 
 * Issue - Freeze literal values. Results that contain a literal are now frozen.
 
+* Issue - Raise `JMESPath::Errors` instead of Ruby errors for invalid arguments to `ceil`, `floor` and `to_string`.
+
+* Issue - Raise a syntax error for expressions with a misplaced literal or invalid encoding.
+
+* Issue - Return `false` from `contains` when searching a string for a value that is not a string.
+
+* Issue - Return `nil` for an index that is too large.
+
 1.6.2 (2022-11-25)
 ------------------
 
