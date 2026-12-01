@@ -9,6 +9,7 @@ module JMESPath
       @tokens = tokens
       @token = nil
       @position = -1
+      @depth = 0
       self.next
     end
 
@@ -20,6 +21,10 @@ module JMESPath
 
     # @return [Integer]
     attr_reader :position
+
+    # @return [Integer] The number of nested expressions currently being
+    #   parsed from this stream.
+    attr_accessor :depth
 
     # @option options [Array<Symbol>] :match Requires the next token to be
     #   one of the given symbols or an error is raised.

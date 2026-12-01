@@ -9,10 +9,6 @@ module JMESPath
       def optimize
         self
       end
-
-      def chains_with?(_other)
-        false
-      end
     end
 
     require  'jmespath/nodes/subexpression'

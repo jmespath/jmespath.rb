@@ -50,13 +50,13 @@ module JMESPath
     module Comparators
       class Eq < Comparator
         def check(left_value, right_value)
-          Util.as_json(left_value) == Util.as_json(right_value)
+          Util.json_equal?(left_value, right_value)
         end
       end
 
       class Neq < Comparator
         def check(left_value, right_value)
-          Util.as_json(left_value) != Util.as_json(right_value)
+          !Util.json_equal?(left_value, right_value)
         end
       end
 

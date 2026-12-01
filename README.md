@@ -70,6 +70,28 @@ File.open('/path/to/data.json', 'r', encoding:'UTF-8') do |file|
 end
 ```
 
+## Untrusted Expressions
+
+JMESPath expressions should come from a trusted source, such as your own code or configuration. An expression is a small program, and evaluating one written by an untrusted client can use a large amount of CPU and memory:
+
+* A short expression can produce a very large result. For example, each `[@, @]` in a chain of pipes doubles the size of the result, and functions such as `to_string` then have to process all of it.
+* Expressions are parsed and evaluated recursively. Expressions nested more than 256 levels deep are rejected with a `JMESPath::Errors::SyntaxError`, but a very long chain of operators such as `||` can still exhaust the stack and raise a `SystemStackError`.
+
+If your application must accept expressions from untrusted clients, limit the length of the expression and run the search with limits on time and memory.
+
+## Literal Values
+
+The values of literals in an expression, such as `` `[]` `` or `'text'`, are frozen. Duplicate a literal result before you modify it.
+
+```ruby
+tags = JMESPath.search('tags || `[]`', {})
+tags.frozen?
+#=> true
+
+tags = tags.dup
+tags << "new"
+```
+
 ## Links of Interest
 
 * [Release Notes](https://github.com/trevorrowe/jmespath.rb/releases)

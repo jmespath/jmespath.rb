@@ -53,7 +53,7 @@ module JMESPath
       COMPARATOR_TO_CONDITION[Comparators::Eq] = self
 
       def visit(value)
-        Util.as_json(@left.visit(value)) == Util.as_json(@right.visit(value)) ? @child.visit(value) : nil
+        Util.json_equal?(@left.visit(value), @right.visit(value)) ? @child.visit(value) : nil
       end
 
       def optimize
@@ -72,7 +72,7 @@ module JMESPath
       end
 
       def visit(value)
-        Util.as_json(@left.visit(value)) == @right ? @child.visit(value) : nil
+        Util.json_equal?(@left.visit(value), @right) ? @child.visit(value) : nil
       end
     end
 
@@ -80,7 +80,7 @@ module JMESPath
       COMPARATOR_TO_CONDITION[Comparators::Neq] = self
 
       def visit(value)
-        Util.as_json(@left.visit(value)) != Util.as_json(@right.visit(value)) ? @child.visit(value) : nil
+        Util.json_equal?(@left.visit(value), @right.visit(value)) ? nil : @child.visit(value)
       end
 
       def optimize
@@ -99,7 +99,7 @@ module JMESPath
       end
 
       def visit(value)
-        Util.as_json(@left.visit(value)) != @right ? @child.visit(value) : nil
+        Util.json_equal?(@left.visit(value), @right) ? nil : @child.visit(value)
       end
     end
 

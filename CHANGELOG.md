@@ -1,6 +1,26 @@
 Unreleased Changes
 ------------------
 
+* Issue - Fix exponential time when comparing values with `==`, `!=` and `contains`.
+
+* Issue - Fix quadratic time when optimizing long expressions.
+
+* Issue - Limit expressions to 256 levels of nesting or chained projections. Deeper expressions raise `JMESPath::Errors::SyntaxError`; very deep ones previously raised `SystemStackError`.
+
+* Issue - Raise `JMESPath::Errors::InvalidTypeError` instead of `TypeError` when `merge` is given a non-object.
+
+* Issue - Return `nil` instead of raising `NameError` or `TypeError` when a field or index is not a member of a `Struct`.
+
+* Issue - Freeze literal values. Results that contain a literal are now frozen.
+
+* Issue - Raise `JMESPath::Errors` instead of Ruby errors for invalid arguments to `ceil`, `floor` and `to_string`.
+
+* Issue - Raise a syntax error for expressions with a misplaced literal or invalid encoding.
+
+* Issue - Return `false` from `contains` when searching a string for a value that is not a string.
+
+* Issue - Return `nil` for an index that is too large.
+
 1.6.2 (2022-11-25)
 ------------------
 

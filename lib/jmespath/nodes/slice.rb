@@ -80,6 +80,9 @@ module JMESPath
         if (value = value.respond_to?(:to_str) ? value.to_str : value.respond_to?(:to_ary) ? value.to_ary : nil)
           value[@start, @stop - @start]
         end
+      rescue RangeError
+        # the bounds are too large for Ruby to use as an index
+        super
       end
     end
   end

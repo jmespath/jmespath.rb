@@ -161,6 +161,10 @@ module JMESPath
     # @param [String<JMESPath>] expression
     # @return [Array<Hash>]
     def tokenize(expression)
+      unless expression.valid_encoding?
+        raise Errors::SyntaxError, "expression is not valid #{expression.encoding}"
+      end
+
       tokens = []
       chars = CharacterStream.new(expression.chars.to_a)
 
