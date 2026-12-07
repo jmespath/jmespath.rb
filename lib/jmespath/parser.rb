@@ -26,6 +26,12 @@ module JMESPath
 
     CURRENT_NODE = Nodes::Current.new
 
+    # The maximum depth of nested expressions, such as parentheses,
+    # multi-selects and function arguments. Each projection in a chain, such
+    # as `a[*].b[*].c`, also counts as a level. Deeper expressions are
+    # rejected because parsing and evaluating them recurses once per level.
+    MAX_DEPTH = 256
+
     # @option options [Lexer] :lexer
     def initialize(options = {})
       @lexer = options[:lexer] || Lexer.new
@@ -58,10 +64,16 @@ module JMESPath
     # @param [TokenStream] stream
     # @param [Integer] rbp Right binding power
     def expr(stream, rbp = 0)
+      # the depth is tracked on the stream, not the parser, because a parser
+      # can be shared between threads
+      if (stream.depth += 1) > MAX_DEPTH
+        raise Errors::SyntaxError, "expression is nested more than #{MAX_DEPTH} levels deep"
+      end
       left = send("nud_#{stream.token.type}", stream)
       while rbp < (stream.token.binding_power || 0)
         left = send("led_#{stream.token.type}", stream, left)
       end
+      stream.depth -= 1
       left
     end
 
@@ -229,7 +241,7 @@ module JMESPath
 
     def led_and(stream, left)
       stream.next
-      right = expr(stream, Token::BINDING_POWER[:or])
+      right = expr(stream, Token::BINDING_POWER[:and])
       Nodes::And.new(left, right)
     end
 

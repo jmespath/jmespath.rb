@@ -20,18 +20,21 @@ module JMESPath
 
       attr_reader :left, :right
 
+      # Returns the nodes of nested subexpressions as a flat list, in the
+      # order they are evaluated. For example, `a.b.c` is parsed as
+      # `(a.b).c` and is returned as `[a, b, c]`.
       def flatten
-        nodes = [@left, @right]
-        until nodes.none? { |node| node.is_a?(Subexpression) }
-          nodes = nodes.flat_map do |node|
-            if node.is_a?(Subexpression)
-              [node.left, node.right]
-            else
-              [node]
-            end
+        nodes = []
+        stack = [self]
+        until stack.empty?
+          node = stack.pop
+          if node.is_a?(Subexpression)
+            stack.push(node.right, node.left)
+          else
+            nodes << node
           end
         end
-        nodes.map(&:optimize)
+        nodes
       end
     end
 
@@ -46,17 +49,22 @@ module JMESPath
         end
       end
 
+      # Replaces each run of consecutive fields, such as `a.b.c`, with a
+      # single node that looks up all of the keys.
       def optimize
-        children = @children.map(&:optimize)
-        index = 0
-        while index < children.size - 1
-          if children[index].chains_with?(children[index + 1])
-            children[index] = children[index].chain(children[index + 1])
-            children.delete_at(index + 1)
+        children = []
+        fields = []
+        @children.each do |child|
+          child = child.optimize
+          if child.is_a?(Field)
+            fields << child
           else
-            index += 1
+            children << Field.merge(fields) unless fields.empty?
+            children << child
+            fields = []
           end
         end
+        children << Field.merge(fields) unless fields.empty?
         Chain.new(children)
       end
     end

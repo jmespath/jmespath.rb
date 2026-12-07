@@ -16,6 +16,7 @@ module JMESPath
       Lexer::T_NUMBER            => 0,
       Lexer::T_CURRENT           => 0,
       Lexer::T_EXPREF            => 0,
+      Lexer::T_LITERAL           => 0,
       Lexer::T_COLON             => 0,
       Lexer::T_PIPE              => 1,
       Lexer::T_OR                => 2,
