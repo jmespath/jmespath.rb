@@ -1,6 +1,9 @@
 Unreleased Changes
 ------------------
 
+1.7.0 (2026-12-08)
+------------------
+
 * Issue - Fix exponential time when comparing values with `==`, `!=` and `contains`.
 
 * Issue - Fix quadratic time when optimizing long expressions.
