@@ -6,7 +6,7 @@ Gem::Specification.new do |spec|
   spec.description   = 'Implements JMESPath for Ruby'
   spec.author        = 'Trevor Rowe'
   spec.email         = 'trevorrowe@gmail.com'
-  spec.homepage      = 'http://github.com/trevorrowe/jmespath.rb'
+  spec.homepage      = 'https://github.com/jmespath/jmespath.rb'
   spec.license       = 'Apache-2.0'
   spec.require_paths = ['lib']
   spec.executables   = Dir['bin/**'].map(&File.method(:basename))
