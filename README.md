@@ -1,5 +1,7 @@
 # jmespath.rb
 
+[![CI](https://github.com/jmespath/jmespath.rb/actions/workflows/ci.yml/badge.svg)](https://github.com/jmespath/jmespath.rb/actions/workflows/ci.yml)
+
 An implementation of [JMESPath](https://github.com/boto/jmespath) for Ruby. This implementation supports searching JSON documents as well as native Ruby data structures.
 
 ## Installation
